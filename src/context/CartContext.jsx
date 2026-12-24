@@ -1,9 +1,11 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { ORDERS_CLOSED, showClosedMessage } from '../orderLock.js'
 
 const CartContext = createContext(null)
+const NO_ITEMS = []
 
 export function CartProvider({ children }) {
-  const [items, setItems] = useState(() => {
+  const [savedItems, setItems] = useState(() => {
     try {
       const saved = localStorage.getItem('as_cart')
       return saved ? JSON.parse(saved) : []
@@ -11,13 +13,28 @@ export function CartProvider({ children }) {
       return []
     }
   })
-  const [isOpen, setIsOpen] = useState(false)
+  const [isOpen, setOpen] = useState(false)
+
+  // While orders are closed the cart looks empty. Saved carts come back when orders reopen.
+  const items = ORDERS_CLOSED ? NO_ITEMS : savedItems
+
+  const setIsOpen = (open) => {
+    if (ORDERS_CLOSED && open) {
+      showClosedMessage()
+      return
+    }
+    setOpen(open)
+  }
 
   useEffect(() => {
-    localStorage.setItem('as_cart', JSON.stringify(items))
-  }, [items])
+    localStorage.setItem('as_cart', JSON.stringify(savedItems))
+  }, [savedItems])
 
   const setQty = (product, qty) => {
+    if (ORDERS_CLOSED) {
+      showClosedMessage()
+      return
+    }
     setItems((prev) => {
       const clamped = Math.max(0, Math.floor(qty || 0))
       const existing = prev.find((i) => i.id === product.id)
@@ -32,6 +49,10 @@ export function CartProvider({ children }) {
   }
 
   const increment = (product) => {
+    if (ORDERS_CLOSED) {
+      showClosedMessage()
+      return
+    }
     setItems((prev) => {
       const existing = prev.find((i) => i.id === product.id)
       if (existing) {

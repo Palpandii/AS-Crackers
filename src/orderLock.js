@@ -1,6 +1,6 @@
 // true  = orders closed (products can only be viewed)
 // false = orders open (site works normally)
-const ORDERS_CLOSED = true;
+export const ORDERS_CLOSED = true;
 
 const MESSAGE = "Orders are closed now. You can only view products.";
 
@@ -12,7 +12,7 @@ function isWhatsAppUrl(url) {
 
 let hideTimer;
 
-function showClosedMessage() {
+export function showClosedMessage() {
     let box = document.getElementById("orders-closed-message");
     if (!box) {
         box = document.createElement("div");
